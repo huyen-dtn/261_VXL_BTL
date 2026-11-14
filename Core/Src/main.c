@@ -22,6 +22,16 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "global.h"
+#include "scheduler.h"
+#include "software_timer.h"
+#include "button.h"
+#include "traffic_light.h"
+#include "dht20.h"
+#include "lcd.h"
+#include "fsm_automatic.h"
+#include "fsm_manual.h"
+#include "sm_tuning.h"
 
 /* USER CODE END Includes */
 
@@ -43,6 +53,12 @@
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+#ifdef HAL_I2C_MODULE_ENABLED
+I2C_HandleTypeDef hi2c1;
+#endif
+#ifdef HAL_TIM_MODULE_ENABLED
+TIM_HandleTypeDef htim2;
+#endif
 
 /* USER CODE END PV */
 
@@ -51,11 +67,69 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
+static void APP_GPIO_Extra_Init(void);
+static void task_system_fsm(void);
+static void task_startup_banner_clear(void);
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* Khởi tạo bổ sung các chân PA6..PA9 (TL), PB0..PB3 (BTN), PC9 (LED2) */
+static void APP_GPIO_Extra_Init(void)
+{
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+
+  /* Port A: PA6 (TL1_A), PA7 (TL1_B), PA8 (TL2_A), PA9 (TL2_B) -> Output Push-Pull */
+  HAL_GPIO_WritePin(GPIOA, TL1_A_Pin | TL1_B_Pin | TL2_A_Pin | TL2_B_Pin, GPIO_PIN_SET);
+  GPIO_InitStruct.Pin = TL1_A_Pin | TL1_B_Pin | TL2_A_Pin | TL2_B_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /* Port B: PB0 (BTN_1), PB1 (BTN_2), PB2 (BTN_3), PB3 (BTN_4) -> Input Pull-up */
+  GPIO_InitStruct.Pin = BTN_1_Pin | BTN_2_Pin | BTN_3_Pin | BTN_4_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /* Port C: PC9 (USER_LED2) -> Output Push-Pull */
+  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
+  GPIO_InitStruct.Pin = USER_LED2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(USER_LED2_GPIO_Port, &GPIO_InitStruct);
+}
+
+/* Task điều phối 3 máy trạng thái (chạy mỗi 10 ms = 1 tick) */
+static void task_system_fsm(void)
+{
+  fsm_automatic_run();
+  fsm_manual_run();
+  fsm_tuning_run();
+}
+
+/* One-shot task: chạy đúng 1 lần sau 500 ms rồi tự xóa khỏi Scheduler */
+static void task_startup_banner_clear(void)
+{
+  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
+}
+
+#ifdef HAL_TIM_MODULE_ENABLED
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  if (htim->Instance == TIM2)
+  {
+    SCH_Update();
+  }
+}
+#endif
 
 /* USER CODE END 0 */
 
@@ -89,6 +163,27 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  APP_GPIO_Extra_Init();
+  global_init();
+  traffic_init();
+  button_init();
+  dht20_init();
+  lcd_init();
+
+  HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_SET);
+
+  SCH_Init();
+  (void)SCH_Add_Task(timer_run, 0U, 1U);
+  (void)SCH_Add_Task(button_read, 0U, 1U);
+  (void)SCH_Add_Task(task_system_fsm, 1U, 1U);
+  (void)SCH_Add_Task(lcd_refresh_task, 5U, 10U);
+  (void)SCH_Add_Task(dht20_read_task, 20U, 100U);
+  (void)SCH_Add_Task(heartbeat_led_toggle, 0U, 50U);
+  (void)SCH_Add_Task(task_startup_banner_clear, 50U, 0U);
+
+#ifdef HAL_TIM_MODULE_ENABLED
+  HAL_TIM_Base_Start_IT(&htim2);
+#endif
 
   /* USER CODE END 2 */
 
@@ -99,6 +194,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    SCH_Dispatch_Tasks();
   }
   /* USER CODE END 3 */
 }
