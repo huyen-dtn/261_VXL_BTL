@@ -64,6 +64,5 @@ extern uint8_t  draft_green;
 
 /* Các hàm tiện ích dùng chung */
 void global_init(void);
-void global_update_lcd_env_line(void);  /* Cập nhật dòng 2 LCD với nhiệt độ & độ ẩm DHT20 */
-
+void global_update_lcd_env_line(void);  
 #endif /* INC_GLOBAL_H_ */
