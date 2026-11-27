@@ -13,21 +13,14 @@ static uint8_t tune_decrement(uint8_t val) {
     return (val <= TIME_MIN_SEC) ? TIME_MAX_SEC : (uint8_t)(val - 1U);
 }
 
-/* Chớp tắt màu đèn đang chỉnh với tần số 2 Hz (chu kỳ 500 ms = 250 ms sáng + 250 ms tắt)
- * Lưu ý: với đèn XANH, chỉ chớp luân phiên Tuyến 1 và Tuyến 2 (không bao giờ bật XANH cả 2 tuyến!) */
+/* Chớp đồng thời màu đang chỉnh: 250 ms sáng, 250 ms tắt. */
 static void tune_blink_lights(TrafficColor_t color) {
     if (timer_flag[TIMER_BLINK] == 1U) {
         setTimer(TIMER_BLINK, 250U);
         blink_on = (blink_on == 0U) ? 1U : 0U;
     }
-
     if (color == GREEN) {
-        /* Đảm bảo tuyệt đối quy tắc an toàn: không bao giờ có 2 tuyến cùng XANH */
-        if (blink_on != 0U) {
-            traffic_set_both(GREEN, RED);
-        } else {
-            traffic_set_both(RED, GREEN);
-        }
+        traffic_set_tuning_green(blink_on);
     } else {
         TrafficColor_t out = (blink_on != 0U) ? color : LIGHT_OFF;
         traffic_set_both(out, out);
@@ -151,6 +144,7 @@ void fsm_tuning_run(void) {
 
             /* Nút 1 (MODE): Hủy chỉnh sửa, quay về AUTO với thông số cũ */
             if (isButtonPressed(BTN_MODE) == 1U) {
+                traffic_set_both(RED, RED);
                 draft_red   = sec_red;
                 draft_amber = sec_amber;
                 draft_green = sec_green;
@@ -158,6 +152,7 @@ void fsm_tuning_run(void) {
             }
             /* Nút 4 (CONFIRM): Kiểm tra ràng buộc hợp lệ trước khi áp dụng */
             else if (isButtonPressed(BTN_CONFIRM) == 1U) {
+                traffic_set_both(RED, RED);
                 /* Ràng buộc hợp lệ bắt buộc của ngã tư 2 tuyến:
                  * 1) Thời gian mỗi màu >= 1 giây, Đỏ >= 2 giây
                  * 2) Thời gian Đỏ phải bằng tổng thời gian Xanh + Vàng (R == G + Y) */
@@ -175,7 +170,6 @@ void fsm_tuning_run(void) {
                 } else {
                     /* Khi người dùng nhập bộ thông số không hợp lệ (R != G + Y):
                      * Báo lỗi rõ ràng trên LCD trong 2 giây, khôi phục giá trị hợp lệ cũ */
-                    traffic_set_both(RED, RED);
                     lcd_set_line(0U, "ERR: R != G + Y ");
                     lcd_set_line(1U, "Reverted to Safe");
                     setTimer(TIMER_MODE_TIMEOUT, 2000U);

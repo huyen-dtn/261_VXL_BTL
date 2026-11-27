@@ -36,6 +36,9 @@ void traffic_set(uint8_t road, TrafficColor_t color);
 /* Đặt đồng thời trạng thái cho cả 2 tuyến với kiểm tra an toàn */
 void traffic_set_both(TrafficColor_t road1_color, TrafficColor_t road2_color);
 
+/* Chớp đồng thời hai đèn Xanh khi demo chỉnh thời gian trên mô hình. */
+void traffic_set_tuning_green(uint8_t on);
+
 /* Đọc trạng thái hiện tại của một tuyến (1 hoặc 2) */
 TrafficColor_t traffic_get(uint8_t road);
 

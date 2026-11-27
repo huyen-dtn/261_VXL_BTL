@@ -55,7 +55,7 @@ void traffic_set(uint8_t road, TrafficColor_t color) {
 }
 
 void traffic_set_both(TrafficColor_t road1_color, TrafficColor_t road2_color) {
-    /* Không bao giờ cho phép cả 2 tuyến cùng XANH */
+    /* Giữ khóa liên động khi điều khiển qua API thông thường. */
     if ((road1_color == GREEN) && (road2_color == GREEN)) {
         road1_color = RED;
         road2_color = RED;
@@ -68,6 +68,16 @@ void traffic_set_both(TrafficColor_t road1_color, TrafficColor_t road2_color) {
         traffic_set(2U, road2_color);
         traffic_set(1U, road1_color);
     }
+}
+
+void traffic_set_tuning_green(uint8_t on) {
+    TrafficColor_t color = (on != 0U) ? GREEN : LIGHT_OFF;
+    uint8_t code = traffic_color_to_code(color);
+
+    current_color[0] = color;
+    current_color[1] = color;
+    traffic_write_pins(1U, code);
+    traffic_write_pins(2U, code);
 }
 
 TrafficColor_t traffic_get(uint8_t road) {
