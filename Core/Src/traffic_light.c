@@ -77,6 +77,3 @@ TrafficColor_t traffic_get(uint8_t road) {
     return current_color[road - 1U];
 }
 
-void heartbeat_led_toggle(void) {
-    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
-}

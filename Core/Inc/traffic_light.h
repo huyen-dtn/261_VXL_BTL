@@ -39,7 +39,5 @@ void traffic_set_both(TrafficColor_t road1_color, TrafficColor_t road2_color);
 /* Đọc trạng thái hiện tại của một tuyến (1 hoặc 2) */
 TrafficColor_t traffic_get(uint8_t road);
 
-/* Điều khiển LED Heartbeat PA5 trên mạch chính */
-void heartbeat_led_toggle(void);
 
 #endif /* INC_TRAFFIC_LIGHT_H_ */
