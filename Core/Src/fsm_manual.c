@@ -1,4 +1,6 @@
 #include "fsm_manual.h"
+#include <stdio.h>
+#include "global.h"
 
 static void fsm_manual_update_lcd(const char *state_desc) {
     lcd_set_line(0U, state_desc);

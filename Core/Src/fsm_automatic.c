@@ -1,5 +1,6 @@
 #include "fsm_automatic.h"
 #include <stdio.h>
+#include "global.h"
 
 static void fsm_auto_update_lcd(const char *tag1, uint8_t c1, const char *tag2, uint8_t c2) {
     char line1[24];
