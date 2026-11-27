@@ -58,51 +58,37 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define B1_Pin GPIO_PIN_13
-#define B1_GPIO_Port GPIOC
-#define B1_EXTI_IRQn EXTI15_10_IRQn
+#define USER_BTN_Pin GPIO_PIN_13
+#define USER_BTN_GPIO_Port GPIOC
 #define USART_TX_Pin GPIO_PIN_2
 #define USART_TX_GPIO_Port GPIOA
 #define USART_RX_Pin GPIO_PIN_3
 #define USART_RX_GPIO_Port GPIOA
-#define LD2_Pin GPIO_PIN_5
-#define LD2_GPIO_Port GPIOA
+#define USER_LED1_Pin GPIO_PIN_5
+#define USER_LED1_GPIO_Port GPIOA
+#define TL2_B_Pin GPIO_PIN_10
+#define TL2_B_GPIO_Port GPIOB
+#define BTN_3_Pin GPIO_PIN_7
+#define BTN_3_GPIO_Port GPIOC
+#define USER_LED2_Pin GPIO_PIN_9
+#define USER_LED2_GPIO_Port GPIOC
+#define BTN_1_Pin GPIO_PIN_8
+#define BTN_1_GPIO_Port GPIOA
+#define BTN_2_Pin GPIO_PIN_9
+#define BTN_2_GPIO_Port GPIOA
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14
 #define TCK_GPIO_Port GPIOA
-#define SWO_Pin GPIO_PIN_3
-#define SWO_GPIO_Port GPIOB
-/* USER CODE BEGIN Private defines */
-/* --- Đèn giao thông (TL) theo thứ tự PA6, PA7, PA8, PA9  */
-#define TL1_A_Pin GPIO_PIN_6
-#define TL1_A_GPIO_Port GPIOA
-#define TL1_B_Pin GPIO_PIN_7
-#define TL1_B_GPIO_Port GPIOA
-#define TL2_A_Pin GPIO_PIN_8
-#define TL2_A_GPIO_Port GPIOA
-#define TL2_B_Pin GPIO_PIN_9
-#define TL2_B_GPIO_Port GPIOA
-
-/* --- Nút nhấn (BTN) theo thứ tự PB0, PB1, PB2, PB3  */
-#define BTN_1_Pin GPIO_PIN_0
-#define BTN_1_GPIO_Port GPIOB
-#define BTN_2_Pin GPIO_PIN_1
-#define BTN_2_GPIO_Port GPIOB
-#define BTN_3_Pin GPIO_PIN_2
-#define BTN_3_GPIO_Port GPIOB
-#define BTN_4_Pin GPIO_PIN_3
+#define TL1_A_Pin GPIO_PIN_3
+#define TL1_A_GPIO_Port GPIOB
+#define TL2_A_Pin GPIO_PIN_4
+#define TL2_A_GPIO_Port GPIOB
+#define TL1_B_Pin GPIO_PIN_5
+#define TL1_B_GPIO_Port GPIOB
+#define BTN_4_Pin GPIO_PIN_6
 #define BTN_4_GPIO_Port GPIOB
-
-/* --- Chân I2C1 (PB8 = SCL, PB9 = SDA) & LED phụ PC9 --- */
-#define I2C_SCL_Pin GPIO_PIN_8
-#define I2C_SCL_GPIO_Port GPIOB
-#define I2C_SDA_Pin GPIO_PIN_9
-#define I2C_SDA_GPIO_Port GPIOB
-#define USER_LED2_Pin GPIO_PIN_9
-#define USER_LED2_GPIO_Port GPIOC
-#define B1_USER_Pin B1_Pin
-#define B1_USER_GPIO_Port B1_GPIO_Port
+/* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */
 
@@ -111,3 +97,5 @@ void Error_Handler(void);
 #endif
 
 #endif /* __MAIN_H */
+
+/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
