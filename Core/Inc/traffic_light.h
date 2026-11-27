@@ -22,8 +22,8 @@ typedef enum {
  * chỉ cần đổi giá trị 4 hằng số dưới đây.
  * ============================================================================ */
 #define TL_CODE_OFF             0x00U   /* A = 0, B = 0 */
-#define TL_CODE_GREEN           0x01U   /* A = 0, B = 1 */
-#define TL_CODE_AMBER           0x02U   /* A = 1, B = 0 */
+#define TL_CODE_GREEN           0x02U   /* A = 1, B = 0 */
+#define TL_CODE_AMBER           0x01U   /* A = 0, B = 1 */
 #define TL_CODE_RED             0x03U   /* A = 1, B = 1 */
 
 /* Khởi tạo phần cứng đèn (mặc định đặt cả 2 tuyến ở trạng thái Đỏ an toàn) */

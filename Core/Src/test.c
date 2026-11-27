@@ -3,35 +3,24 @@
 #include "test.h"
 #include <stdint.h>
 
-/* 1. Dua lan luot 6 ngo ra len muc cao, cach nhau 250 ms.
- * Cac ngo ra truoc do van giu muc cao.
- */
+/* 1. Bat LED1, sau do thu Do, Vang, Xanh, Tat tren tung tuyen. */
 void test_six_leds_sequentially(void)
 {
+    static const TrafficColor_t colors[] = {RED, AMBER, GREEN, LIGHT_OFF};
+
     HAL_GPIO_WritePin(USER_LED1_GPIO_Port, USER_LED1_Pin, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(TL1_A_GPIO_Port, TL1_A_Pin, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(TL1_B_GPIO_Port, TL1_B_Pin, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(TL2_A_GPIO_Port, TL2_A_Pin, GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(TL2_B_GPIO_Port, TL2_B_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_RESET);
+    traffic_set_both(LIGHT_OFF, LIGHT_OFF);
 
     HAL_GPIO_WritePin(USER_LED1_GPIO_Port, USER_LED1_Pin, GPIO_PIN_SET);
     HAL_Delay(250U);
 
-    HAL_GPIO_WritePin(TL1_A_GPIO_Port, TL1_A_Pin, GPIO_PIN_SET);
-    HAL_Delay(250U);
-
-    HAL_GPIO_WritePin(TL1_B_GPIO_Port, TL1_B_Pin, GPIO_PIN_SET);
-    HAL_Delay(250U);
-
-    HAL_GPIO_WritePin(TL2_A_GPIO_Port, TL2_A_Pin, GPIO_PIN_SET);
-    HAL_Delay(250U);
-
-    HAL_GPIO_WritePin(TL2_B_GPIO_Port, TL2_B_Pin, GPIO_PIN_SET);
-    HAL_Delay(250U);
-
-    HAL_GPIO_WritePin(USER_LED2_GPIO_Port, USER_LED2_Pin, GPIO_PIN_SET);
-    HAL_Delay(250U);
+    for (uint8_t road = 1U; road <= 2U; road++) {
+        for (uint8_t i = 0U; i < sizeof(colors) / sizeof(colors[0]); i++) {
+            traffic_set(road, colors[i]);
+            HAL_Delay(1000U);
+        }
+    }
 }
 
 /* 2. Kiem tra 4 to hop (0,0), (0,1), (1,0), (1,1) cua module den 1.
