@@ -2,6 +2,7 @@
 #include "global.h"
 #include "test.h"
 #include <stdint.h>
+#include <stdio.h>
 
 /* 1. Bat LED1, sau do thu Do, Vang, Xanh, Tat tren tung tuyen. */
 void test_six_leds_sequentially(void)
@@ -96,4 +97,23 @@ void I2C_Scan(void)
             }
         }
     }
+
+    char lines[2][17] = {{0}};
+    uint8_t row = 0U;
+    size_t used = (size_t)snprintf(lines[0], sizeof(lines[0]), "I2C %u:",
+                                   (unsigned)i2c_found_count);
+
+    /* Dòng 1 chứa tối đa 3 địa chỉ, dòng 2 chứa 5 địa chỉ còn lại. */
+    for (uint8_t i = 0U; i < i2c_found_count; i++) {
+        if (i == 3U) {
+            row = 1U;
+            used = 0U;
+        }
+        used += (size_t)snprintf(lines[row] + used, sizeof(lines[row]) - used,
+                                 " %02X", (unsigned)i2c_found[i]);
+    }
+
+    lcd_set_line(0U, lines[0]);
+    lcd_set_line(1U, i2c_found_count == 0U ? "No response" : lines[1]);
+    lcd_refresh_task();
 }

@@ -134,10 +134,10 @@ int main(void)
   SCH_Init();
 
   
-  //I2C_Scan();
+  I2C_Scan();
 
   //scheduler_init_tasks_test(); //test 2, xóa khi chạy thật 
-  scheduler_init_tasks(); 
+  (void)SCH_Add_Task(scheduler_init_tasks, 5000U / TIMER_TICK_MS, 0U);
 
 
 #ifdef HAL_TIM_MODULE_ENABLED
@@ -156,9 +156,8 @@ int main(void)
     SCH_Dispatch_Tasks(); //comment khi test
 
     // test 1
-    //test_six_leds_sequentially();
-    //test_traffic_light_1();
-    //test_traffic_light_2();
+    //test_six_leds_sequentially() tìm ra tín hiệu tắt vàng xanh đỏ là 0 1 2 3 
+
     
 
   }
