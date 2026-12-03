@@ -20,7 +20,13 @@ static void tune_blink_lights(TrafficColor_t color) {
         blink_on = (blink_on == 0U) ? 1U : 0U;
     }
     if (color == GREEN) {
-        traffic_set_tuning_green(blink_on);
+        /* Đảm bảo tuyệt đối quy tắc an toàn: không bao giờ có 2 tuyến cùng XANH */
+        if (blink_on != 0U) {
+            traffic_set_both(GREEN, RED);
+        } else {
+            traffic_set_both(RED, GREEN);
+        }
+
     } else {
         TrafficColor_t out = (blink_on != 0U) ? color : LIGHT_OFF;
         traffic_set_both(out, out);
